@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Xếp Loại Học Lực THPT</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #21262d;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #f0883e;
+    --accent2: #58a6ff;
+    --tot: #3fb950;
+    --kha: #58a6ff;
+    --dat: #d29922;
+    --chuadat: #f85149;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-weight: 400;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(48,54,61,0.3) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(48,54,61,0.3) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+    position: relative; z-index: 1;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 50px;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 900;
+    line-height: 1.15;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #e6edf3 0%, #f0883e 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  header p {
+    color: var(--text-muted);
+    font-size: 14px;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  .motivate {
+    margin: 20px auto 0;
+    max-width: 480px;
+    font-size: 13px;
+    font-style: italic;
+    color: var(--accent);
+    border-left: 3px solid var(--accent);
+    padding: 8px 16px;
+    background: linear-gradient(90deg, rgba(240,136,62,0.08), transparent);
+    border-radius: 0 8px 8px 0;
+    text-align: left;
+    opacity: 0;
+    animation: fadeQuote 1s ease 0.4s forwards;
+  }
+
+  @keyframes fadeQuote {
+    from { opacity: 0; transform: translateX(-10px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .card-title::before {
+    content: '';
+    display: block;
+    width: 3px; height: 16px;
+    background: var(--accent2);
+    border-radius: 2px;
+  }
+
+  /* ===== NHẬN XÉT ===== */
+  .nhanxet-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+  }
+
+  .nhanxet-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: relative;
+  }
+
+  .mon-label { font-size: 13px; color: var(--text-muted); flex: 1; }
+
+  .toggle-group {
+    display: flex;
+    background: var(--bg);
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .toggle-group input { display: none; }
+
+  .toggle-group label {
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .toggle-group input[value="Dat"]:checked + label   { background: var(--tot);     color: #000; }
+  .toggle-group input[value="ChuaDat"]:checked + label { background: var(--chuadat); color: #fff; }
+
+  /* ===== MÔN ĐIỂM SỐ ===== */
+  .mon-diem-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 14px;
+  }
+
+  .mon-diem-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 14px 12px;
+    position: relative;
+    transition: border-color 0.2s;
+  }
+
+  .mon-diem-item:hover { border-color: #444c56; }
+
+  .mon-name {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    padding-right: 20px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Big score display */
+  .score-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .score-display {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    font-weight: 700;
+    text-align: center;
+    min-height: 36px;
+    line-height: 1;
+    transition: color 0.25s;
+  }
+
+  .score-display.empty  { color: #444; }
+  .score-display.green  { color: var(--tot); }
+  .score-display.blue   { color: var(--kha); }
+  .score-display.yellow { color: var(--dat); }
+  .score-display.red    { color: var(--chuadat); }
+
+  /* Sticker emoji */
+  .score-sticker {
+    font-size: 26px;
+    line-height: 1;
+    min-width: 32px;
+    text-align: center;
+    transition: transform 0.2s;
+  }
+
+  .score-sticker.pop {
+    animation: stickerPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes stickerPop {
+    0%   { transform: scale(0.3) rotate(-15deg); opacity: 0; }
+    60%  { transform: scale(1.25) rotate(8deg);  opacity: 1; }
+    100% { transform: scale(1)    rotate(0deg);  opacity: 1; }
+  }
+
+  /* Quick pick grid */
+  .quick-pick {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 3px;
+    margin-bottom: 3px;
+  }
+
+  .qp-btn {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text-muted);
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 2px;
+    cursor: pointer;
+    transition: all 0.12s;
+    text-align: center;
+    line-height: 1;
+  }
+
+  .qp-btn:hover { border-color: var(--accent2); color: var(--accent2); background: #0d1f3a; }
+
+  .qp-btn.sel-green  { background: #0d2818; border-color: var(--tot);     color: var(--tot);     }
+  .qp-btn.sel-blue   { background: #0d1f3a; border-color: var(--kha);     color: var(--kha);     }
+  .qp-btn.sel-yellow { background: #2a1d00; border-color: var(--dat);     color: var(--dat);     }
+  .qp-btn.sel-red    { background: #2a0d0d; border-color: var(--chuadat); color: var(--chuadat); }
+
+  /* Manual input */
+  .manual-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 5px;
+  }
+
+  .manual-label { font-size: 10px; color: var(--text-muted); white-space: nowrap; }
+
+  .score-input {
+    flex: 1; width: 0;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 4px 6px;
+    color: var(--text);
+    font-size: 12px; font-weight: 600;
+    font-family: 'Be Vietnam Pro', sans-serif;
+    outline: none; text-align: center;
+    transition: border-color 0.2s;
+  }
+
+  .score-input:focus { border-color: var(--accent2); }
+  .score-input::-webkit-outer-spin-button,
+  .score-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  /* Remove button */
+  .remove-btn {
+    position: absolute;
+    top: 8px; right: 8px;
+    background: none; border: none;
+    color: var(--text-muted);
+    cursor: pointer; font-size: 12px;
+    padding: 2px 5px; border-radius: 4px;
+    transition: all 0.2s; opacity: 0; line-height: 1;
+  }
+
+  .mon-diem-item:hover .remove-btn,
+  .nhanxet-item:hover .remove-btn { opacity: 1; }
+  .remove-btn:hover { background: var(--chuadat); color: #fff; }
+
+  .add-btn {
+    display: flex; align-items: center; gap: 8px;
+    background: none;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    color: var(--text-muted);
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 12px;
+    padding: 10px 16px;
+    cursor: pointer; transition: all 0.2s; width: 100%; margin-top: 12px;
+  }
+
+  .add-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  /* ===== EVALUATE ===== */
+  .btn-eval {
+    width: 100%; padding: 16px;
+    background: linear-gradient(135deg, var(--accent), #e06000);
+    border: none; border-radius: var(--radius);
+    color: #fff;
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 15px; font-weight: 600; letter-spacing: 1px;
+    cursor: pointer; transition: all 0.25s;
+    text-transform: uppercase; margin-top: 8px;
+  }
+
+  .btn-eval:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(240,136,62,0.4); }
+  .btn-eval:active { transform: translateY(0); }
+
+  /* ===== RESULT ===== */
+  #result-section { display: none; }
+
+  .result-card {
+    border-radius: var(--radius);
+    padding: 36px; text-align: center;
+    border: 2px solid;
+    margin-bottom: 24px;
+    animation: fadeIn 0.5s ease;
+    position: relative; overflow: hidden;
+  }
+
+  .result-card::before {
+    content: ''; position: absolute; inset: 0; opacity: 0.06;
+    background: radial-gradient(circle at 50% 50%, currentColor, transparent 70%);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-card.tot     { background: #0d2818; border-color: var(--tot);     color: var(--tot); }
+  .result-card.kha     { background: #0d1f3a; border-color: var(--kha);     color: var(--kha); }
+  .result-card.dat     { background: #2a1d00; border-color: var(--dat);     color: var(--dat); }
+  .result-card.chuadat { background: #2a0d0d; border-color: var(--chuadat); color: var(--chuadat); }
+
+  .result-sticker {
+    font-size: 56px;
+    line-height: 1;
+    margin-bottom: 10px;
+    animation: resultStickerIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    display: block;
+    position: relative; z-index: 1;
+  }
+
+  @keyframes resultStickerIn {
+    0%   { transform: scale(0) rotate(-20deg); opacity: 0; }
+    70%  { transform: scale(1.2) rotate(5deg);  opacity: 1; }
+    100% { transform: scale(1)   rotate(0deg);  opacity: 1; }
+  }
+
+  .result-label {
+    font-family: 'Playfair Display', serif;
+    font-size: 13px; font-weight: 700;
+    letter-spacing: 4px; text-transform: uppercase;
+    margin-bottom: 12px; opacity: 0.8;
+  }
+
+  .result-value {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 8vw, 5rem);
+    font-weight: 900; line-height: 1; margin-bottom: 8px;
+  }
+
+  .result-sub { font-size: 13px; color: var(--text-muted); position: relative; z-index: 1; }
+
+  .stats-bar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+
+  .stat-item {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 16px;
+    text-align: center; flex: 1; min-width: 100px;
+  }
+
+  .stat-value { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; }
+  .stat-label { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+  .level-detail {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); margin-bottom: 12px; overflow: hidden;
+  }
+
+  .level-header { display: flex; align-items: center; gap: 12px; padding: 16px 20px; }
+  .level-dot    { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .level-name   { font-weight: 600; font-size: 14px; flex: 1; }
+
+  .level-status {
+    font-size: 11px; font-weight: 600; letter-spacing: 1px;
+    padding: 3px 10px; border-radius: 20px;
+  }
+
+  .level-status.pass { background: #0d2818; color: var(--tot); }
+  .level-status.fail { background: #2a0d0d; color: var(--chuadat); }
+
+  .level-body { padding: 0 20px 16px; border-top: 1px solid var(--border); }
+
+  .condition-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 8px 0; font-size: 13px; color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .condition-item:last-child { border-bottom: none; }
+
+  .cond-icon {
+    width: 18px; height: 18px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; flex-shrink: 0; margin-top: 2px; font-weight: 700;
+  }
+
+  .cond-icon.ok { background: #0d2818; color: var(--tot); }
+  .cond-icon.no { background: #2a0d0d; color: var(--chuadat); }
+
+  #back-btn {
+    display: flex; align-items: center; gap: 8px;
+    background: none; border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text-muted);
+    font-family: 'Be Vietnam Pro', sans-serif; font-size: 13px;
+    padding: 10px 18px; cursor: pointer; transition: all 0.2s; margin-bottom: 24px;
+  }
+
+  #back-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  @media (max-width: 600px) {
+    .nhanxet-grid, .mon-diem-grid { grid-template-columns: 1fr; }
+    .stats-bar { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>Đánh Giá Kết Quả<br>Học Tập THPT</h1>
+    <p>Nhấn chọn điểm nhanh — hệ thống tự động xếp loại học lực theo quy định</p>
+    <blockquote class="motivate">
+      "Không phải ai cũng bắt đầu ở vạch đích, nhưng ai cũng có quyền tiến bộ."
+    </blockquote>
+  </header>
+
+  <div id="form-section">
+
+    <!-- Môn nhận xét -->
+    <div class="card">
+      <div class="card-title">Môn đánh giá bằng nhận xét</div>
+      <div class="nhanxet-grid" id="nhanxet-grid"></div>
+      <button class="add-btn" onclick="addNhanXet()">＋ Thêm môn nhận xét</button>
+    </div>
+
+    <!-- Môn điểm số -->
+    <div class="card">
+      <div class="card-title">Môn đánh giá bằng điểm số</div>
+      <div class="mon-diem-grid" id="mon-diem-grid"></div>
+      <button class="add-btn" onclick="addMonDiem()">＋ Thêm môn điểm số</button>
+    </div>
+
+    <button class="btn-eval" onclick="xepLoai()">⚡ Xếp Loại Học Lực</button>
+  </div>
+
+  <!-- Kết quả -->
+  <div id="result-section">
+    <button id="back-btn" onclick="goBack()">← Nhập lại</button>
+    <div id="result-main-card" class="result-card">
+      <div class="result-label">Kết quả đánh giá học lực</div>
+      <div class="result-sticker" id="result-sticker"></div>
+      <div class="result-value" id="result-value">—</div>
+      <div class="result-sub" id="result-sub"></div>
+    </div>
+    <div class="stats-bar" id="stats-bar"></div>
+    <div style="margin-bottom:16px;font-size:13px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;font-weight:600;">Chi tiết đánh giá từng mức</div>
+    <div id="levels-detail"></div>
+  </div>
+
+</div>
+<script>
+// ─── Config ───────────────────────────────────────────────────
+const QUICK_SCORES = [10, 9.5, 9, 8.5, 8, 7.5, 7, 6.5, 6, 5.5, 5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1, 0];
+
+const defaultNhanXet = [
+  'Giáo dục thể chất',
+  'Hoạt động trải nghiệm, hướng nghiệp',
+  'Giáo dục địa phương'
+];
+
+const defaultMonDiem = [
+  'Ngữ văn', 'Toán', 'Tiếng Anh',
+  'Lịch sử', 'Địa lí', 'GDCD / Kinh tế - Pháp luật',
+  'Vật lí', 'Hóa học', 'Sinh học',
+  'Tin học', 'Công nghệ',
+  'Giáo dục quốc phòng - An ninh'
+];
+
+let nxCounter = 0, mdCounter = 0;
+
+// ─── Helpers ──────────────────────────────────────────────────
+function scoreColorKey(v) {
+  if (v === null || isNaN(v)) return 'empty';
+  if (v >= 8.0) return 'green';
+  if (v >= 6.5) return 'blue';
+  if (v >= 5.0) return 'yellow';
+  return 'red';
+}
+
+// Sticker biểu cảm theo thang điểm
+function scoreSticker(v) {
+  if (v === null || isNaN(v)) return '';
+  if (v === 10)  return '🏆';
+  if (v >= 9.5)  return '🤩';
+  if (v >= 9.0)  return '😄';
+  if (v >= 8.5)  return '😊';
+  if (v >= 8.0)  return '🙂';
+  if (v >= 7.5)  return '😌';
+  if (v >= 7.0)  return '🙃';
+  if (v >= 6.5)  return '😐';
+  if (v >= 6.0)  return '😶';
+  if (v >= 5.5)  return '😕';
+  if (v >= 5.0)  return '😟';
+  if (v >= 4.5)  return '😬';
+  if (v >= 4.0)  return '😰';
+  if (v >= 3.5)  return '😨';
+  if (v >= 3.0)  return '😱';
+  if (v >= 2.0)  return '😭';
+  if (v >= 1.0)  return '💀';
+  return '☠️';
+}
+
+function fmtScore(v) {
+  if (v === null || isNaN(v)) return '—';
+  return v % 1 === 0 ? v.toFixed(1) : v.toFixed(1);
+}
+
+// ─── Add nhận xét ─────────────────────────────────────────────
+function addNhanXet(ten = '', val = 'Dat') {
+  nxCounter++;
+  const id = 'nx_' + nxCounter;
+  const div = document.createElement('div');
+  div.className = 'nhanxet-item';
+  div.id = id;
+
+  const nameHtml = ten
+    ? `<span class="mon-label">${ten}</span>`
+    : `<input type="text" placeholder="Tên môn..." style="flex:1;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:5px 8px;color:var(--text);font-family:inherit;font-size:12px;outline:none;">`;
+
+  div.innerHTML = `
+    <button class="remove-btn" onclick="removeEl('${id}')">✕</button>
+    ${nameHtml}
+    <div class="toggle-group">
+      <input type="radio" name="${id}" id="${id}_dat" value="Dat" ${val === 'Dat' ? 'checked' : ''}>
+      <label for="${id}_dat">Đạt</label>
+      <input type="radio" name="${id}" id="${id}_chuadat" value="ChuaDat" ${val === 'ChuaDat' ? 'checked' : ''}>
+      <label for="${id}_chuadat">Chưa đạt</label>
+    </div>`;
+  document.getElementById('nhanxet-grid').appendChild(div);
+}
+
+// ─── Add môn điểm số ──────────────────────────────────────────
+function addMonDiem(ten = '') {
+  mdCounter++;
+  const id = 'md_' + mdCounter;
+  const div = document.createElement('div');
+  div.className = 'mon-diem-item';
+  div.id = id;
+
+  // Build quick-pick: 4 rows × 5 cols
+  let pickHtml = '';
+  for (let i = 0; i < QUICK_SCORES.length; i += 5) {
+    pickHtml += '<div class="quick-pick">';
+    QUICK_SCORES.slice(i, i + 5).forEach(s => {
+      const lbl = (s % 1 === 0) ? s.toString() : s.toFixed(1);
+      pickHtml += `<button class="qp-btn" data-val="${s}" onclick="selectScore('${id}',${s},this)">${lbl}</button>`;
+    });
+    pickHtml += '</div>';
+  }
+
+  const nameHtml = ten
+    ? `<div class="mon-name">${ten}</div>`
+    : `<div class="mon-name"><input type="text" id="${id}_name" placeholder="Tên môn..." style="background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:3px 6px;color:var(--text);font-family:inherit;font-size:12px;width:100%;outline:none;"></div>`;
+
+  div.innerHTML = `
+    <button class="remove-btn" onclick="removeEl('${id}')">✕</button>
+    ${nameHtml}
+    <div class="score-row">
+      <div class="score-display empty" id="${id}_disp">—</div>
+      <div class="score-sticker" id="${id}_sticker"></div>
+    </div>
+    ${pickHtml}
+    <div class="manual-row">
+      <span class="manual-label">Nhập tay:</span>
+      <input type="number" class="score-input" id="${id}_score" min="0" max="10" step="0.1" placeholder="e.g. 7.5"
+        oninput="onManual('${id}')">
+    </div>`;
+  document.getElementById('mon-diem-grid').appendChild(div);
+}
+
+function selectScore(id, val, btn) {
+  const inp = document.getElementById(id + '_score');
+  if (inp) inp.value = val;
+  refreshDisplay(id, val);
+  // Reset all qp-btn in this item
+  document.getElementById(id).querySelectorAll('.qp-btn').forEach(b => b.className = 'qp-btn');
+  btn.className = 'qp-btn sel-' + scoreColorKey(val);
+}
+
+function onManual(id) {
+  const inp = document.getElementById(id + '_score');
+  const v = parseFloat(inp.value);
+  refreshDisplay(id, isNaN(v) ? null : v);
+  // Sync quick picks
+  document.getElementById(id).querySelectorAll('.qp-btn').forEach(b => {
+    const bv = parseFloat(b.dataset.val);
+    b.className = 'qp-btn' + (bv === v ? ' sel-' + scoreColorKey(v) : '');
+  });
+}
+
+function refreshDisplay(id, v) {
+  const d = document.getElementById(id + '_disp');
+  const s = document.getElementById(id + '_sticker');
+  if (!d) return;
+  d.textContent = fmtScore(v);
+  d.className = 'score-display ' + scoreColorKey(v);
+  if (s) {
+    const stk = scoreSticker(v);
+    s.textContent = stk;
+    s.className = 'score-sticker' + (stk ? ' pop' : '');
+    // re-trigger animation
+    s.style.animation = 'none';
+    s.offsetHeight; // reflow
+    s.style.animation = '';
+  }
+}
+
+function removeEl(id) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
+// ─── Read data ────────────────────────────────────────────────
+function getNhanXetData() {
+  return Array.from(document.querySelectorAll('#nhanxet-grid .nhanxet-item')).map(item => {
+    const span = item.querySelector('.mon-label');
+    const inp  = item.querySelector('input[type="text"]');
+    const ten  = span ? span.textContent : (inp ? inp.value : '');
+    const sel  = item.querySelector('input[type="radio"]:checked');
+    return { ten: ten || 'Chưa đặt tên', ket_qua: sel ? sel.value : 'Dat' };
+  });
+}
+
+function getMonDiemData() {
+  return Array.from(document.querySelectorAll('#mon-diem-grid .mon-diem-item')).map(item => {
+    const id    = item.id;
+    const ndiv  = item.querySelector('.mon-name');
+    const ninp  = ndiv ? ndiv.querySelector('input') : null;
+    const ten   = ninp ? ninp.value : (ndiv ? ndiv.textContent : '');
+    const sinp  = document.getElementById(id + '_score');
+    const diem  = sinp ? parseFloat(sinp.value) : NaN;
+    return { ten: ten.trim() || 'Chưa đặt tên', diem };
+  }).filter(m => !isNaN(m.diem));
+}
+
+// ─── Evaluate ─────────────────────────────────────────────────
+function xepLoai() {
+  const nxData = getNhanXetData();
+  const mdData = getMonDiemData();
+
+  if (mdData.length === 0) {
+    alert('Vui lòng chọn điểm cho ít nhất một môn điểm số!');
+    return;
+  }
+
+  const diems = mdData.map(m => m.diem);
+  const soGe8   = diems.filter(d => d >= 8.0).length;
+  const soGe65  = diems.filter(d => d >= 6.5).length;
+  const soGe5   = diems.filter(d => d >= 5.0).length;
+  const nxFail  = nxData.filter(m => m.ket_qua === 'ChuaDat').length;
+  const minD    = Math.min(...diems);
+  const avg     = (diems.reduce((a,b)=>a+b,0)/diems.length).toFixed(2);
+
+  // Tốt
+  const t1 = nxData.every(m => m.ket_qua === 'Dat');
+  const t2 = diems.every(d => d >= 6.5);
+  const t3 = soGe8 >= 6;
+  const totPass = t1 && t2 && t3;
+
+  // Khá
+  const k1 = nxData.every(m => m.ket_qua === 'Dat');
+  const k2 = diems.every(d => d >= 5.0);
+  const k3 = soGe65 >= 6;
+  const khaPass = k1 && k2 && k3;
+
+  // Đạt
+  const d1 = nxFail <= 1;
+  const d2 = soGe5 >= 6;
+  const d3 = diems.every(d => d >= 3.5);
+  const datPass = d1 && d2 && d3;
+
+  let finalLevel, finalClass;
+  if      (totPass) { finalLevel = 'Tốt';      finalClass = 'tot'; }
+  else if (khaPass) { finalLevel = 'Khá';      finalClass = 'kha'; }
+  else if (datPass) { finalLevel = 'Đạt';      finalClass = 'dat'; }
+  else              { finalLevel = 'Chưa Đạt'; finalClass = 'chuadat'; }
+
+  const levels = [
+    { name:'Tốt',  dot:'#3fb950', pass:totPass, conds:[
+      { text:`Tất cả môn nhận xét đều "Đạt" (${nxData.length-nxFail}/${nxData.length})`, ok:t1 },
+      { text:`Tất cả môn điểm số ≥ 6.5 (thấp nhất: ${minD.toFixed(1)})`, ok:t2 },
+      { text:`Ít nhất 6 môn ≥ 8.0 (hiện có ${soGe8} môn)`, ok:t3 },
+    ]},
+    { name:'Khá',  dot:'#58a6ff', pass:khaPass, conds:[
+      { text:`Tất cả môn nhận xét đều "Đạt" (${nxData.length-nxFail}/${nxData.length})`, ok:k1 },
+      { text:`Tất cả môn điểm số ≥ 5.0 (thấp nhất: ${minD.toFixed(1)})`, ok:k2 },
+      { text:`Ít nhất 6 môn ≥ 6.5 (hiện có ${soGe65} môn)`, ok:k3 },
+    ]},
+    { name:'Đạt',  dot:'#d29922', pass:datPass, conds:[
+      { text:`Tối đa 1 môn nhận xét "Chưa đạt" (hiện có ${nxFail} môn)`, ok:d1 },
+      { text:`Ít nhất 6 môn ≥ 5.0 (hiện có ${soGe5} môn)`, ok:d2 },
+      { text:`Không có môn nào dưới 3.5 (thấp nhất: ${minD.toFixed(1)})`, ok:d3 },
+    ]},
+  ];
+
+  // ── Render ──
+  document.getElementById('form-section').style.display = 'none';
+  document.getElementById('result-section').style.display = 'block';
+
+  const mainCard = document.getElementById('result-main-card');
+  mainCard.className = 'result-card ' + finalClass;
+  document.getElementById('result-value').textContent = finalLevel;
+  document.getElementById('result-sub').textContent =
+    `Dựa trên ${mdData.length} môn điểm số và ${nxData.length} môn nhận xét`;
+
+  // Result sticker
+  const resultStickers = { tot: '🏆', kha: '🎉', dat: '👍', chuadat: '😢' };
+  const rs = document.getElementById('result-sticker');
+  if (rs) { rs.textContent = resultStickers[finalClass]; rs.style.animation='none'; rs.offsetHeight; rs.style.animation=''; }
+
+  document.getElementById('stats-bar').innerHTML = `
+    <div class="stat-item"><div class="stat-value" style="color:var(--text)">${avg}</div><div class="stat-label">Điểm TB</div></div>
+    <div class="stat-item"><div class="stat-value" style="color:var(--tot)">${soGe8}</div><div class="stat-label">Môn ≥ 8.0</div></div>
+    <div class="stat-item"><div class="stat-value" style="color:var(--kha)">${soGe65}</div><div class="stat-label">Môn ≥ 6.5</div></div>
+    <div class="stat-item"><div class="stat-value" style="color:var(--dat)">${soGe5}</div><div class="stat-label">Môn ≥ 5.0</div></div>
+    <div class="stat-item"><div class="stat-value" style="color:${nxFail>0?'var(--chuadat)':'var(--tot)'}">${nxFail}</div><div class="stat-label">NX chưa đạt</div></div>
+  `;
+
+  const ct = document.getElementById('levels-detail');
+  ct.innerHTML = '';
+
+  levels.forEach(lv => {
+    const d = document.createElement('div');
+    d.className = 'level-detail';
+    d.innerHTML = `
+      <div class="level-header">
+        <div class="level-dot" style="background:${lv.dot}"></div>
+        <div class="level-name">Mức ${lv.name}</div>
+        <div class="level-status ${lv.pass?'pass':'fail'}">${lv.pass?'✓ Đạt điều kiện':'✗ Không đạt'}</div>
+      </div>
+      <div class="level-body">
+        ${lv.conds.map(c=>`
+          <div class="condition-item">
+            <div class="cond-icon ${c.ok?'ok':'no'}">${c.ok?'✓':'✗'}</div>
+            <span>${c.text}</span>
+          </div>`).join('')}
+      </div>`;
+    ct.appendChild(d);
+  });
+
+  if (!datPass) {
+    const d = document.createElement('div');
+    d.className = 'level-detail';
+    d.innerHTML = `
+      <div class="level-header">
+        <div class="level-dot" style="background:var(--chuadat)"></div>
+        <div class="level-name">Mức Chưa Đạt</div>
+        <div class="level-status ${finalLevel==='Chưa Đạt'?'fail':'pass'}">
+          ${finalLevel==='Chưa Đạt'?'→ Kết quả cuối cùng':'Không áp dụng'}
+        </div>
+      </div>
+      <div class="level-body">
+        <div class="condition-item">
+          <div class="cond-icon ${finalLevel==='Chưa Đạt'?'no':'ok'}">${finalLevel==='Chưa Đạt'?'!':'✓'}</div>
+          <span>Không đáp ứng điều kiện của mức Tốt, Khá, hoặc Đạt</span>
+        </div>
+      </div>`;
+    ct.appendChild(d);
+  }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goBack() {
+  document.getElementById('form-section').style.display = 'block';
+  document.getElementById('result-section').style.display = 'none';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ─── Init ─────────────────────────────────────────────────────
+defaultNhanXet.forEach(ten => addNhanXet(ten));
+defaultMonDiem.forEach(ten => addMonDiem(ten));
+</script>
+</body>
+</html>
